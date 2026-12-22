@@ -3,6 +3,7 @@ namespace App\Filament\User\Resources;
 use App\Enums\ContactType;
 use App\Enums\OutcomeType;
 use App\Filament\User\Resources\DeadlineResource\Pages;
+use App\Filament\Support\SearchLabel;
 use App\Filament\User\Resources\DeadlineResource\RelationManagers;
 use App\Models\Client;
 use App\Models\Contact;
@@ -224,7 +225,7 @@ class DeadlineResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('note')
-                    ->label('🔍 Note')
+                    ->label(SearchLabel::make('Note'))
                     ->limit(70)
                     ->tooltip(fn($record) => $record->note ?? '')
                     // La query della tabella fa il join con 'clients', che ha anch'essa

@@ -4,6 +4,7 @@ namespace App\Filament\User\Resources\BiddingResource\Pages;
 
 use App\Enums\YesNo;
 use App\Filament\Exports\BiddingExporter;
+use App\Filament\Support\SavesFilteredNavigation;
 use App\Filament\User\Resources\BiddingResource;
 use App\Models\Bidding;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Storage;
 
 class ListBiddings extends ListRecords
 {
+    use SavesFilteredNavigation;
+
     protected static string $resource = BiddingResource::class;
 
     protected function getHeaderActions(): array
@@ -97,7 +100,8 @@ class ListBiddings extends ListRecords
                                     ])
                                 )
                                     ->setPaper('A4', 'landscape')
-                                    ->stream();
+                                    // ->stream();    // con echo inseriva le intestazioni HTTP nel file prima di %PDF
+                                    ->output();
                             }, 'Gare.pdf');
 
                         Notification::make()

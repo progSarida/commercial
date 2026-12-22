@@ -3,6 +3,7 @@
 namespace App\Filament\User\Resources\DeadlineResource\Pages;
 
 use App\Enums\ContactType;
+use App\Filament\Support\ScrollsFilteredNavigation;
 use App\Filament\User\Resources\DeadlineResource;
 use App\Models\Contact;
 use Filament\Actions;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ViewDeadline extends ViewRecord
 {
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = DeadlineResource::class;
 
     protected function getHeaderActions(): array
@@ -19,7 +22,7 @@ class ViewDeadline extends ViewRecord
         $type = '';
         if($currentDeadline->date && $currentDeadline->time) {
             $type = ' (data)';
-            $previousDeadline = Contact::where('contact_type', ContactType::DEADLINE)
+            $previousDeadline = $this->filteredNavigationQuery()->where('contact_type', ContactType::DEADLINE)
                                 ->where(function (Builder $query) use ($currentDeadline) {
                                     $query->where('date', '<', $currentDeadline->date) // Tutti i giorni passati
                                         ->orWhere(function (Builder $q) use ($currentDeadline) {
@@ -30,7 +33,7 @@ class ViewDeadline extends ViewRecord
                                 ->orderBy('date', 'desc')
                                 ->orderBy('time', 'desc')
                                 ->first();
-            $nextDeadline = Contact::where('contact_type', ContactType::DEADLINE)
+            $nextDeadline = $this->filteredNavigationQuery()->where('contact_type', ContactType::DEADLINE)
                                 ->where(function (Builder $query) use ($currentDeadline) {
                                     $query->where('date', '>', $currentDeadline->date) // Tutti i giorni futuri
                                         ->orWhere(function (Builder $q) use ($currentDeadline) {
@@ -43,13 +46,13 @@ class ViewDeadline extends ViewRecord
                                 ->first();
         } else {
             $type = ' (cliente)';
-            $previousDeadline = Contact::where('contact_type', ContactType::DEADLINE)
+            $previousDeadline = $this->filteredNavigationQuery()->where('contact_type', ContactType::DEADLINE)
                                     ->join('clients', 'contacts.client_id', '=', 'clients.id')
                                     ->where('clients.name', '<', $currentDeadline->client->name)
                                     ->orderBy('clients.name', 'desc')
                                     ->select('contacts.*')
                                     ->first();
-            $nextDeadline = Contact::where('contact_type', ContactType::DEADLINE)
+            $nextDeadline = $this->filteredNavigationQuery()->where('contact_type', ContactType::DEADLINE)
                                     ->join('clients', 'contacts.client_id', '=', 'clients.id')
                                     ->where('clients.name', '>', $currentDeadline->client->name)
                                     ->orderBy('clients.name', 'asc')

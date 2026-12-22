@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources\CallResource\Pages;
 
+use App\Filament\Support\ScrollsFilteredNavigation;
 use App\Filament\User\Resources\CallResource;
 use App\Enums\OutcomeType;
 use App\Enums\ContactType;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Auth;
 
 class EditCall extends EditRecord
 {
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = CallResource::class;
 
     protected function afterSave(): void // Oppure afterCreate()
@@ -68,7 +71,7 @@ class EditCall extends EditRecord
         $type = '';
         if($currentCall->date && $currentCall->time) {
             $type = ' (data)';
-            $previousCall = Contact::where('contact_type', ContactType::CALL)
+            $previousCall = $this->filteredNavigationQuery()->where('contact_type', ContactType::CALL)
                                 ->where(function (Builder $query) use ($currentCall) {
                                     $query->where('date', '<', $currentCall->date) // Tutti i giorni passati
                                         ->orWhere(function (Builder $q) use ($currentCall) {
@@ -79,7 +82,7 @@ class EditCall extends EditRecord
                                 ->orderBy('date', 'desc')
                                 ->orderBy('time', 'desc')
                                 ->first();
-            $nextCall = Contact::where('contact_type', ContactType::CALL)
+            $nextCall = $this->filteredNavigationQuery()->where('contact_type', ContactType::CALL)
                                 ->where(function (Builder $query) use ($currentCall) {
                                     $query->where('date', '>', $currentCall->date) // Tutti i giorni futuri
                                         ->orWhere(function (Builder $q) use ($currentCall) {
@@ -92,13 +95,13 @@ class EditCall extends EditRecord
                                 ->first();
         } else {
             $type = ' (cliente)';
-            $previousCall = Contact::where('contact_type', ContactType::CALL)
+            $previousCall = $this->filteredNavigationQuery()->where('contact_type', ContactType::CALL)
                                     ->join('clients', 'contacts.client_id', '=', 'clients.id')
                                     ->where('clients.name', '<', $currentCall->client->name)
                                     ->orderBy('clients.name', 'desc')
                                     ->select('contacts.*')
                                     ->first();
-            $nextCall = Contact::where('contact_type', ContactType::CALL)
+            $nextCall = $this->filteredNavigationQuery()->where('contact_type', ContactType::CALL)
                                     ->join('clients', 'contacts.client_id', '=', 'clients.id')
                                     ->where('clients.name', '>', $currentCall->client->name)
                                     ->orderBy('clients.name', 'asc')

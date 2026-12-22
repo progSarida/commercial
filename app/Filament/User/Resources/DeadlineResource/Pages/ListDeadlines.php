@@ -3,6 +3,7 @@
 namespace App\Filament\User\Resources\DeadlineResource\Pages;
 
 use App\Filament\Exports\ContactExporter;
+use App\Filament\Support\SavesFilteredNavigation;
 use App\Filament\User\Resources\DeadlineResource;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Blade;
 
 class ListDeadlines extends ListRecords
 {
+    use SavesFilteredNavigation;
+
     protected static string $resource = DeadlineResource::class;
 
     protected function getHeaderActions(): array
@@ -50,7 +53,8 @@ class ListDeadlines extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();    // con echo inseriva le intestazioni HTTP nel file prima di %PDF
+                                ->output();
                         }, 'Scadenze.pdf');
 
                     Notification::make()

@@ -12,6 +12,7 @@ use App\Enums\InterestExpressionType;
 use App\Enums\SendModeType;
 use App\Enums\YesNo;
 use App\Filament\User\Resources\BiddingResource\Pages;
+use App\Filament\Support\SearchLabel;
 use App\Filament\User\Resources\TenderResource\Tabs\ProcedureTypeTab;
 use App\Filament\User\Resources\TenderResource\Tabs\RequiredDocumentsTab;
 use App\Models\Bidding;
@@ -995,12 +996,12 @@ class BiddingResource extends Resource
                         return $record->serviceTypes->pluck('name')->join(' - ');
                     }),
                 TextColumn::make('description')
-                    ->label('🔍 Descrizione')
+                    ->label(SearchLabel::make('Descrizione'))
                     ->searchable()
                     ->limit(20)
                     ->tooltip(fn ($record) => $record->description),
                 TextColumn::make('client.name')
-                    ->label('🔍 Ente')
+                    ->label(SearchLabel::make('Ente'))
                     ->searchable()
                     ->limit(10)
                     ->tooltip(fn ($record) => $record->client->name),

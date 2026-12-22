@@ -3,6 +3,7 @@
 namespace App\Filament\User\Resources\VisitResource\Pages;
 
 use App\Enums\ContactType;
+use App\Filament\Support\ScrollsFilteredNavigation;
 use App\Filament\User\Resources\VisitResource;
 use App\Models\Contact;
 use Filament\Actions;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EditVisit extends EditRecord
 {
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = VisitResource::class;
 
     protected function getHeaderActions(): array
@@ -19,7 +22,7 @@ class EditVisit extends EditRecord
         $type = '';
         if($currentVisit->date && $currentVisit->time) {
             $type = ' (data)';
-            $previousVisit = Contact::where('contact_type', ContactType::VISIT)
+            $previousVisit = $this->filteredNavigationQuery()->where('contact_type', ContactType::VISIT)
                                 ->where(function (Builder $query) use ($currentVisit) {
                                     $query->where('date', '<', $currentVisit->date) // Tutti i giorni passati
                                         ->orWhere(function (Builder $q) use ($currentVisit) {
@@ -30,7 +33,7 @@ class EditVisit extends EditRecord
                                 ->orderBy('date', 'desc')
                                 ->orderBy('time', 'desc')
                                 ->first();
-            $nextVisit = Contact::where('contact_type', ContactType::VISIT)
+            $nextVisit = $this->filteredNavigationQuery()->where('contact_type', ContactType::VISIT)
                                 ->where(function (Builder $query) use ($currentVisit) {
                                     $query->where('date', '>', $currentVisit->date) // Tutti i giorni futuri
                                         ->orWhere(function (Builder $q) use ($currentVisit) {
@@ -43,13 +46,13 @@ class EditVisit extends EditRecord
                                 ->first();
         } else {
             $type = ' (cliente)';
-            $previousVisit = Contact::where('contact_type', ContactType::VISIT)
+            $previousVisit = $this->filteredNavigationQuery()->where('contact_type', ContactType::VISIT)
                                     ->join('clients', 'contacts.client_id', '=', 'clients.id')
                                     ->where('clients.name', '<', $currentVisit->client->name)
                                     ->orderBy('clients.name', 'desc')
                                     ->select('contacts.*')
                                     ->first();
-            $nextVisit = Contact::where('contact_type', ContactType::VISIT)
+            $nextVisit = $this->filteredNavigationQuery()->where('contact_type', ContactType::VISIT)
                                     ->join('clients', 'contacts.client_id', '=', 'clients.id')
                                     ->where('clients.name', '>', $currentVisit->client->name)
                                     ->orderBy('clients.name', 'asc')

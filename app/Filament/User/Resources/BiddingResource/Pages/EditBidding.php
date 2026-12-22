@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources\BiddingResource\Pages;
 
+use App\Filament\Support\ScrollsFilteredNavigation;
 use App\Filament\User\Resources\BiddingResource;
 use App\Models\Bidding;
 use Filament\Actions;
@@ -15,6 +16,8 @@ use ZipArchive;
 
 class EditBidding extends EditRecord
 {
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = BiddingResource::class;
 
     protected function getHeaderActions(): array
@@ -25,7 +28,7 @@ class EditBidding extends EditRecord
         $dateField = "COALESCE(deadline_date, interest_deadline_date)";
         $timeField = "COALESCE(deadline_time, interest_deadline_time)";
         // Precedente per deadline_date: data precedente O stessa data con ID minore
-        $previousDeadline = Bidding::query()
+        $previousDeadline = $this->filteredNavigationQuery()
             ->where('id', '!=', $currentBidding->id)
             ->where(function ($q) use ($currentDate, $currentTime, $currentBidding, $dateField, $timeField) {
                 $q->whereRaw("$dateField < ?", [$currentDate])
@@ -44,7 +47,7 @@ class EditBidding extends EditRecord
             ->orderBy('id', 'desc')
             ->first();
         // Successivo per deadline_date: data successiva O stessa data con ID maggiore
-        $nextDeadline = Bidding::query()
+        $nextDeadline = $this->filteredNavigationQuery()
             ->where('id', '!=', $currentBidding->id)
             ->where(function ($q) use ($currentDate, $currentTime, $currentBidding, $dateField, $timeField) {
                 $q->whereRaw("$dateField > ?", [$currentDate])
@@ -63,7 +66,7 @@ class EditBidding extends EditRecord
             ->orderBy('id', 'asc')
             ->first();
         // Precedente per inspection_deadline_date: data precedente O stessa data con ID minore
-        $previousInspection = Bidding::whereNotNull('inspection_deadline_date')
+        $previousInspection = $this->filteredNavigationQuery()->whereNotNull('inspection_deadline_date')
             ->when($currentBidding->inspection_deadline_date, function ($query, $date) use ($currentBidding) {
                 return $query->where(function ($q) use ($date, $currentBidding) {
                     $q->where('inspection_deadline_date', '<', $date)
@@ -75,7 +78,7 @@ class EditBidding extends EditRecord
             })
             ->orderBy('inspection_deadline_date', 'desc')->orderBy('id', 'desc')->first();
         // Successivo per inspection_deadline_date: data successiva O stessa data con ID maggiore
-        $nextInspection = Bidding::whereNotNull('inspection_deadline_date')
+        $nextInspection = $this->filteredNavigationQuery()->whereNotNull('inspection_deadline_date')
             ->when($currentBidding->inspection_deadline_date, function ($query, $date) use ($currentBidding) {
                 return $query->where(function ($q) use ($date, $currentBidding) {
                     $q->where('inspection_deadline_date', '>', $date)

@@ -4,6 +4,7 @@ namespace App\Filament\User\Resources\CallResource\Pages;
 
 use App\Filament\Exports\ContactExporter;
 use App\Filament\Imports\ContactImporter;
+use App\Filament\Support\SavesFilteredNavigation;
 use App\Filament\User\Resources\CallResource;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Blade;
 
 class ListCalls extends ListRecords
 {
+    use SavesFilteredNavigation;
+
     protected static string $resource = CallResource::class;
 
     protected function getHeaderActions(): array
@@ -53,7 +56,8 @@ class ListCalls extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();    // con echo inseriva le intestazioni HTTP nel file prima di %PDF
+                                ->output();
                         }, 'Chiamate.pdf');
 
                     Notification::make()

@@ -4,6 +4,7 @@ namespace App\Filament\User\Resources;
 
 use App\Enums\ClientType;
 use App\Filament\User\Resources\ClientResource\Pages;
+use App\Filament\Support\SearchLabel;
 use App\Filament\User\Resources\ClientResource\RelationManagers;
 use App\Filament\User\Resources\ClientResource\RelationManagers\ClientServicesRelationManager;
 use App\Filament\User\Resources\ClientResource\RelationManagers\ContactsRelationManager;
@@ -216,12 +217,12 @@ class ClientResource extends Resource
                 TextColumn::make('client_type')->label('Tipo cliente')
                     // ->badge()
                     ->sortable(),
-                TextColumn::make('name')->label('🔍 Denominazione')
+                TextColumn::make('name')->label(SearchLabel::make('Denominazione'))
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('phone')->label('🔍 Telefono')
+                TextColumn::make('phone')->label(SearchLabel::make('Telefono'))
                     ->searchable(),
-                TextColumn::make('email')->label('🔍 Email')
+                TextColumn::make('email')->label(SearchLabel::make('Email'))
                     ->searchable(),
                 TextColumn::make('state.name')->label('Paese')
                     ->numeric()
@@ -233,11 +234,11 @@ class ClientResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->hidden($isMobile),
-                TextColumn::make('place')->label('🔍 Luogo')
+                TextColumn::make('place')->label(SearchLabel::make('Luogo'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->hidden($isMobile),
-                TextColumn::make('zip_code')->label('🔍 CAP')
+                TextColumn::make('zip_code')->label(SearchLabel::make('CAP'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->hidden($isMobile),

@@ -51,7 +51,8 @@ class ListClients extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();    // con echo inseriva le intestazioni HTTP nel file prima di %PDF
+                                ->output();
                         }, 'Clienti.pdf');
 
                     Notification::make()

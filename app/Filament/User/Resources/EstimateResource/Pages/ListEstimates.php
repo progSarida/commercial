@@ -49,7 +49,8 @@ class ListEstimates extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();    // con echo inseriva le intestazioni HTTP nel file prima di %PDF
+                                ->output();
                         }, 'Preventivi.pdf');
 
                     Notification::make()
