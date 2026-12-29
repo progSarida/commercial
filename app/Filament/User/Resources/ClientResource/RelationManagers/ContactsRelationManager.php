@@ -85,15 +85,20 @@ class ContactsRelationManager extends RelationManager
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                Tables\Actions\CreateAction::make()
+                    ->disabledWhenRecordLocked(),                                                       // cliente o riga in modifica da un altro utente [Ticket 333]
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->disabledWhenRecordLocked(),                                                       // cliente o riga in modifica da un altro utente [Ticket 333]
+                Tables\Actions\DeleteAction::make()
+                    ->disabledWhenRecordLocked(),                                                       // cliente o riga in modifica da un altro utente [Ticket 333]
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->disabledWhenRecordLocked()                                                        // cliente in modifica da un altro utente [Ticket 333]
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action)),   // annullata se ci sono righe in modifica da altri [Ticket 333]
                 ]),
             ]);
     }

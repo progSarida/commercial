@@ -146,7 +146,8 @@ class PrefecturalDecreesRelationManager extends RelationManager
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make()
-                    ->modalWidth('7xl'),
+                    ->modalWidth('7xl')
+                    ->disabledWhenRecordLocked(),                                                       // cliente in modifica da un altro utente [Ticket 333]
             ])
             ->actions([
                 Tables\Actions\Action::make('viewAttachment')

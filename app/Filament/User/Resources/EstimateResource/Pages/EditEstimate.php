@@ -2,12 +2,15 @@
 
 namespace App\Filament\User\Resources\EstimateResource\Pages;
 
+use App\Filament\Support\LocksRecordWhileEditing;
 use App\Filament\User\Resources\EstimateResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditEstimate extends EditRecord
 {
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+
     protected static string $resource = EstimateResource::class;
 
     protected function getHeaderActions(): array

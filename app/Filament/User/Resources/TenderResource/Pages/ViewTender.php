@@ -101,7 +101,8 @@ class ViewTender extends ViewRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(fn() => $currentBidding->inspection_deadline_date !== null && $nextInspectionTender !== null)
                 ->action(fn() => $this->redirect(TenderResource::getUrl('edit', ['record' => $nextInspectionTender->id]))),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->disabledWhenRecordLocked(),                                                       // record in modifica da un altro utente [Ticket 333]
         ];
     }
 

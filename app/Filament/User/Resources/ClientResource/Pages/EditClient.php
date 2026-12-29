@@ -2,12 +2,15 @@
 
 namespace App\Filament\User\Resources\ClientResource\Pages;
 
+use App\Filament\Support\LocksRecordWhileEditing;
 use App\Filament\User\Resources\ClientResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditClient extends EditRecord
 {
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+
     protected static string $resource = ClientResource::class;
 
     protected function getHeaderActions(): array

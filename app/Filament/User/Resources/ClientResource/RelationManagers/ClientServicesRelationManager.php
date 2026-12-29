@@ -127,12 +127,15 @@ class ClientServicesRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
-                    ->modalWidth('6xl'),
+                    ->modalWidth('6xl')
+                    ->disabledWhenRecordLocked(),                                                       // cliente o riga in modifica da un altro utente [Ticket 333]
                 // Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->disabledWhenRecordLocked()                                                        // cliente in modifica da un altro utente [Ticket 333]
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action)),   // annullata se ci sono righe in modifica da altri [Ticket 333]
                 ]),
             ]);
     }

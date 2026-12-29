@@ -3,6 +3,8 @@
 namespace App\Filament\User\Resources\CallResource\Pages;
 
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
+use App\Filament\Support\ProtectsLinkedEstimate;
 use App\Filament\User\Resources\CallResource;
 use App\Enums\OutcomeType;
 use App\Enums\ContactType;
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\Auth;
 class EditCall extends EditRecord
 {
     use ScrollsFilteredNavigation;
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+    use ProtectsLinkedEstimate;                                                                             // niente salvataggio che eliminerebbe un preventivo in modifica da altri [Ticket 333]
 
     protected static string $resource = CallResource::class;
 
@@ -117,7 +121,7 @@ class EditCall extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousCall) { return $previousCall;})
                 ->action(function () use ($previousCall) {
-                    $this->redirect(CallResource::getUrl('edit', ['record' => $previousCall->id]));
+                    $this->redirect(static::editOrViewUrl($previousCall));
                 }),
             Actions\Action::make('next_d_cally')
                 ->label("Successiva {$type}")
@@ -125,7 +129,7 @@ class EditCall extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextCall) { return $nextCall;})
                 ->action(function () use ($nextCall) {
-                    $this->redirect(CallResource::getUrl('edit', ['record' => $nextCall->id]));
+                    $this->redirect(static::editOrViewUrl($nextCall));
                 }),
         ];
     }

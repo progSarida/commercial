@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources\TenderResource\Pages;
 
+use App\Filament\Support\LocksRecordWhileEditing;
 use App\Filament\User\Resources\TenderResource;
 use App\Models\Bidding;
 use App\Models\Tender;
@@ -11,6 +12,8 @@ use Filament\Support\Enums\MaxWidth;
 
 class EditTender extends EditRecord
 {
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+
     protected static string $resource = TenderResource::class;
 
     protected function getHeaderActions(): array
@@ -74,14 +77,14 @@ class EditTender extends EditRecord
                 ->color('success')
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(fn() => $previousTender !== null)
-                ->action(fn() => $this->redirect(TenderResource::getUrl('edit', ['record' => $previousTender->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($previousTender))),
 
             Actions\Action::make('next_deadline')
                 ->label('Scadenza Succ.')
                 ->color('success')
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(fn() => $nextTender !== null)
-                ->action(fn() => $this->redirect(TenderResource::getUrl('edit', ['record' => $nextTender->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($nextTender))),
 
             // Scorrimento in base a data di sopralluogo Gara (Bidding)
             Actions\Action::make('previous_inspection')
@@ -89,14 +92,14 @@ class EditTender extends EditRecord
                 ->color('info')
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(fn() => $currentBidding->inspection_deadline_date !== null && $previousInspectionTender !== null)
-                ->action(fn() => $this->redirect(TenderResource::getUrl('edit', ['record' => $previousInspectionTender->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($previousInspectionTender))),
 
             Actions\Action::make('next_inspection')
                 ->label('Sopralluogo Succ.')
                 ->color('info')
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(fn() => $currentBidding->inspection_deadline_date !== null && $nextInspectionTender !== null)
-                ->action(fn() => $this->redirect(TenderResource::getUrl('edit', ['record' => $nextInspectionTender->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($nextInspectionTender))),
         ];
     }
 

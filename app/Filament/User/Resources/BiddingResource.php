@@ -100,6 +100,8 @@ class BiddingResource extends Resource
                                     ->hintAction(
                                         Action::make('Nuovo')
                                             ->icon('heroicon-o-user')
+                                            ->disabled(fn ($record): bool => $record && \App\Services\RecordLocks::lockedByOther($record) !== null)   // gara in modifica da un altro utente (le azioni del form restano attive in visualizzazione) [Ticket 333]
+                                            ->tooltip(fn ($record): ?string => $record && ($lock = \App\Services\RecordLocks::lockedByOther($record)) ? \App\Services\RecordLocks::reason($lock, $record) : null)
                                             ->form(fn(Form $form) => ClientResource::modalForm($form))
                                             ->modalHeading('Nuovo Cliente')
                                             ->modalWidth('6xl')
@@ -486,6 +488,8 @@ class BiddingResource extends Resource
                                         Action::make('uploadFile')
                                             ->label('Carica allegati')
                                             ->icon('fluentui-document-arrow-up-20-o')
+                                            ->disabled(fn ($record): bool => $record && \App\Services\RecordLocks::lockedByOther($record) !== null)   // gara in modifica da un altro utente (le azioni del form restano attive in visualizzazione) [Ticket 333]
+                                            ->tooltip(fn ($record): ?string => $record && ($lock = \App\Services\RecordLocks::lockedByOther($record)) ? \App\Services\RecordLocks::reason($lock, $record) : null)
                                             ->color('info')
                                             ->modalSubmitActionLabel('Carica')
                                             ->visible(function($record) {
@@ -657,6 +661,8 @@ class BiddingResource extends Resource
                                         Action::make('deleteFile')
                                             ->label('Elimina allegati')
                                             ->icon('fluentui-document-dismiss-20-o')
+                                            ->disabled(fn ($record): bool => $record && \App\Services\RecordLocks::lockedByOther($record) !== null)   // gara in modifica da un altro utente (le azioni del form restano attive in visualizzazione) [Ticket 333]
+                                            ->tooltip(fn ($record): ?string => $record && ($lock = \App\Services\RecordLocks::lockedByOther($record)) ? \App\Services\RecordLocks::reason($lock, $record) : null)
                                             ->color('warning')
                                             ->visible(function($record) {
                                                     return $record->attachment_path
@@ -706,6 +712,8 @@ class BiddingResource extends Resource
                                         Action::make('delete')
                                             ->label('Svuota allegati')
                                             ->icon('fluentui-document-multiple-prohibited-20-o')
+                                            ->disabled(fn ($record): bool => $record && \App\Services\RecordLocks::lockedByOther($record) !== null)   // gara in modifica da un altro utente (le azioni del form restano attive in visualizzazione) [Ticket 333]
+                                            ->tooltip(fn ($record): ?string => $record && ($lock = \App\Services\RecordLocks::lockedByOther($record)) ? \App\Services\RecordLocks::reason($lock, $record) : null)
                                             ->color('danger')
                                             ->requiresConfirmation()
                                             ->action(function ($record) {
@@ -1546,7 +1554,8 @@ class BiddingResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action, fn (\Illuminate\Database\Eloquent\Model $record) => BiddingResource\Pages\EditBidding::editDeniedReason($record))),   // annullata se ci sono gare (o loro tender) in modifica da altri [Ticket 333]
                 ]),
             ]);
     }

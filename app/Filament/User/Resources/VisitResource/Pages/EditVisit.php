@@ -4,6 +4,8 @@ namespace App\Filament\User\Resources\VisitResource\Pages;
 
 use App\Enums\ContactType;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
+use App\Filament\Support\ProtectsLinkedEstimate;
 use App\Filament\User\Resources\VisitResource;
 use App\Models\Contact;
 use Filament\Actions;
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
 class EditVisit extends EditRecord
 {
     use ScrollsFilteredNavigation;
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+    use ProtectsLinkedEstimate;                                                                             // niente salvataggio che eliminerebbe un preventivo in modifica da altri [Ticket 333]
 
     protected static string $resource = VisitResource::class;
 
@@ -68,7 +72,7 @@ class EditVisit extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousVisit) { return $previousVisit;})
                 ->action(function () use ($previousVisit) {
-                    $this->redirect(VisitResource::getUrl('edit', ['record' => $previousVisit->id]));
+                    $this->redirect(static::editOrViewUrl($previousVisit));
                 }),
             Actions\Action::make('next_d_cally')
                 ->label("Successiva {$type}")
@@ -76,7 +80,7 @@ class EditVisit extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextVisit) { return $nextVisit;})
                 ->action(function () use ($nextVisit) {
-                    $this->redirect(VisitResource::getUrl('edit', ['record' => $nextVisit->id]));
+                    $this->redirect(static::editOrViewUrl($nextVisit));
                 }),
         ];
     }

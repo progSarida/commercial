@@ -81,7 +81,8 @@ class ViewCall extends ViewRecord
                 ->action(function () use ($nextCall) {
                     $this->redirect(CallResource::getUrl('view', ['record' => $nextCall->id]));
                 }),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->disabledWhenRecordLocked(),                                                       // record in modifica da un altro utente [Ticket 333]
         ];
     }
 }

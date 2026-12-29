@@ -81,7 +81,8 @@ class ViewVisit extends ViewRecord
                 ->action(function () use ($nextVisit) {
                     $this->redirect(VisitResource::getUrl('view', ['record' => $nextVisit->id]));
                 }),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->disabledWhenRecordLocked(),                                                       // record in modifica da un altro utente [Ticket 333]
         ];
     }
 }

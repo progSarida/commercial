@@ -62,14 +62,18 @@ class EstimateResource extends Resource
                     ->label('Stato')
                     ->options(EstimateState::class)
                     ->sortable()
-                    ->disabled(fn(?Estimate $record) => $record?->path === null || !Auth::user()->close_estimate),
+                    // ->disabled(fn(?Estimate $record) => $record?->path === null || !Auth::user()->close_estimate),
+                    ->disabled(fn(?Estimate $record) => $record?->path === null || !Auth::user()->close_estimate || ($record && \App\Services\RecordLocks::lockedByOther($record)))   // anche se il preventivo o il suo cliente è in modifica da un altro utente [Ticket 333]
+                    ->tooltip(fn(?Estimate $record): ?string => $record && ($lock = \App\Services\RecordLocks::lockedByOther($record)) ? \App\Services\RecordLocks::reason($lock, $record) : null),
                 ToggleColumn::make('done')
                     ->label('Chiuso')
                     ->onIcon('heroicon-s-check-circle')
                     ->offIcon('heroicon-s-x-circle')
                     ->onColor('success')
                     ->offColor('danger')
-                    ->disabled(fn(?Estimate $record) => $record?->path === null || !Auth::user()->close_estimate),
+                    // ->disabled(fn(?Estimate $record) => $record?->path === null || !Auth::user()->close_estimate),
+                    ->disabled(fn(?Estimate $record) => $record?->path === null || !Auth::user()->close_estimate || ($record && \App\Services\RecordLocks::lockedByOther($record)))   // anche se il preventivo o il suo cliente è in modifica da un altro utente [Ticket 333]
+                    ->tooltip(fn(?Estimate $record): ?string => $record && ($lock = \App\Services\RecordLocks::lockedByOther($record)) ? \App\Services\RecordLocks::reason($lock, $record) : null),
             ])
             ->filtersFormWidth('md')
             ->filters([
@@ -149,7 +153,8 @@ class EstimateResource extends Resource
                         // Forza il refresh della tabella
                         $record->refresh();
                     })
-                    ->visible(fn(Estimate $record) => $record->estimate_state !== EstimateState::APPROVED),
+                    ->visible(fn(Estimate $record) => $record->estimate_state !== EstimateState::APPROVED)
+                    ->disabledWhenRecordLocked(),                                                       // preventivo o suo cliente in modifica da un altro utente [Ticket 333]
 
                 Tables\Actions\Action::make('view_file')
                     ->label('Visualizza')
@@ -176,11 +181,13 @@ class EstimateResource extends Resource
                         // Forza il refresh della tabella
                         $record->refresh();
                     })
-                    ->visible(fn(Estimate $record) => $record->path !== null),
+                    ->visible(fn(Estimate $record) => $record->path !== null)
+                    ->disabledWhenRecordLocked(),                                                       // preventivo o suo cliente in modifica da un altro utente [Ticket 333]
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action)),   // annullata se ci sono record in modifica da altri [Ticket 333]
                 ]),
             ])
             ->recordUrl(null);

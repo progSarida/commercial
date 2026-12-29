@@ -44,6 +44,9 @@ class ListBiddings extends ListRecords
 
                     $i = 0;
                     foreach($expiredBiddings as $bidding){
+                        if (\App\Services\RecordLocks::lockedByOther($bidding)) {                  // gara in modifica da un altro utente: la pulisco alla prossima apertura dell'elenco [Ticket 333]
+                            continue;
+                        }
                         Storage::disk('public')->deleteDirectory($bidding->attachment_path);
                         $bidding->update([
                             'attachment_path' => null,

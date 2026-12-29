@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources\PrefecturalDecreeResource\Pages;
 
+use App\Filament\Support\LocksRecordWhileEditing;
 use App\Filament\User\Resources\PrefecturalDecreeResource;
 use Filament\Actions;
 use Filament\Forms\Components\Select;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Storage;
 
 class EditPrefecturalDecree extends EditRecord
 {
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+
     protected static string $resource = PrefecturalDecreeResource::class;
 
     protected function getHeaderActions(): array

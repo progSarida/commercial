@@ -17,7 +17,8 @@ class ViewClient extends ViewRecord
                 ->label('Indietro')
                 ->url($this->getResource()::getUrl('index'))
                 ->color('gray'),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->disabledWhenRecordLocked(),                                                       // record in modifica da un altro utente [Ticket 333]
         ];
     }
 

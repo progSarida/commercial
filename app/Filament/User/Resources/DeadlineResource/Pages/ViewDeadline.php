@@ -81,7 +81,8 @@ class ViewDeadline extends ViewRecord
                 ->action(function () use ($nextDeadline) {
                     $this->redirect(DeadlineResource::getUrl('view', ['record' => $nextDeadline->id]));
                 }),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->disabledWhenRecordLocked(),                                                       // record in modifica da un altro utente [Ticket 333]
         ];
     }
 }

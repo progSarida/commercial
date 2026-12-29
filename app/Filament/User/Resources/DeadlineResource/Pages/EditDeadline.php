@@ -4,6 +4,8 @@ namespace App\Filament\User\Resources\DeadlineResource\Pages;
 
 use App\Enums\ContactType;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
+use App\Filament\Support\ProtectsLinkedEstimate;
 use App\Filament\User\Resources\DeadlineResource;
 use App\Models\Contact;
 use Filament\Actions;
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
 class EditDeadline extends EditRecord
 {
     use ScrollsFilteredNavigation;
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
+    use ProtectsLinkedEstimate;                                                                             // niente salvataggio che eliminerebbe un preventivo in modifica da altri [Ticket 333]
 
     protected static string $resource = DeadlineResource::class;
 
@@ -68,7 +72,7 @@ class EditDeadline extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousDeadline) { return $previousDeadline;})
                 ->action(function () use ($previousDeadline) {
-                    $this->redirect(DeadlineResource::getUrl('edit', ['record' => $previousDeadline->id]));
+                    $this->redirect(static::editOrViewUrl($previousDeadline));
                 }),
             Actions\Action::make('next_d_cally')
                 ->label("Successiva {$type}")
@@ -76,7 +80,7 @@ class EditDeadline extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextDeadline) { return $nextDeadline;})
                 ->action(function () use ($nextDeadline) {
-                    $this->redirect(DeadlineResource::getUrl('edit', ['record' => $nextDeadline->id]));
+                    $this->redirect(static::editOrViewUrl($nextDeadline));
                 }),
         ];
     }

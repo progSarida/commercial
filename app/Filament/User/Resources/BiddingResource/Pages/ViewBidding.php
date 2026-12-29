@@ -137,7 +137,8 @@ class ViewBidding extends ViewRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(fn() => $currentBidding->inspection_deadline_date !== null && $nextInspection !== null)
                 ->action(fn() => $this->redirect(BiddingResource::getUrl('view', ['record' => $nextInspection->id]))),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->disabledWhenRecordLocked(fn (\Illuminate\Database\Eloquent\Model $record) => EditBidding::editDeniedReason($record)),   // gara o suo tender in modifica da un altro utente [Ticket 333]
         ];
     }
 

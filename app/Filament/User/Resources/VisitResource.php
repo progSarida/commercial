@@ -57,6 +57,7 @@ class VisitResource extends Resource
                 Select::make('client_id')
                     ->label('Cliente')
                     ->required()
+                    ->rule(fn () => \App\Services\RecordLocks::parentRule(\App\Models\Client::class, 'Il cliente', 'visite'))   // niente nuove visite per un cliente in modifica da un altro utente [Ticket 333]
                     ->live()
                     ->searchable()
                     // ->relationship( name: 'client', titleAttribute: 'name')
@@ -90,6 +91,9 @@ class VisitResource extends Resource
                             ->label('Modifica')
                             ->icon('heroicon-m-arrow-top-right-on-square')
                             ->color('gray')
+                            // la finestra salva il cliente: disattivata se il cliente è in modifica da un altro utente [Ticket 333]
+                            ->disabled(fn ($get): bool => ($client = \App\Models\Client::find($get('client_id'))) && \App\Services\RecordLocks::lockedByOther($client) !== null)
+                            ->tooltip(fn ($get): ?string => ($client = \App\Models\Client::find($get('client_id'))) && ($lock = \App\Services\RecordLocks::lockedByOther($client)) ? \App\Services\RecordLocks::reason($lock, $client) : null)
                             ->visible(fn ($get) => filled($get('client_id')))
                             ->modalSubmitActionLabel('Salva')
                             ->form(fn(Form $form) => ClientResource::modalForm($form))
@@ -389,11 +393,13 @@ class VisitResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 // Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                    ->disabledWhenRecordLocked(),                                                       // record in modifica da un altro utente [Ticket 333]
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action)),   // annullata se ci sono record in modifica da altri [Ticket 333]
                 ]),
             ]);
     }

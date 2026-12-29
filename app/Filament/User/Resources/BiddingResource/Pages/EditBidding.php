@@ -3,22 +3,42 @@
 namespace App\Filament\User\Resources\BiddingResource\Pages;
 
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 use App\Filament\User\Resources\BiddingResource;
 use App\Models\Bidding;
+use App\Services\RecordLocks;
 use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Enums\MaxWidth;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 class EditBidding extends EditRecord
 {
     use ScrollsFilteredNavigation;
+    use LocksRecordWhileEditing;                                                                            // blocco del record in modifica [Ticket 333]
 
     protected static string $resource = BiddingResource::class;
+
+    /**
+     * Il form della gara modifica anche i dati del suo tender: se il tender è aperto in modifica da un altro utente,
+     * la gara non si può modificare (il contrario, gara in modifica = tender bloccato, è in RecordLocks::PARENTS) [Ticket 333]
+     */
+    protected static function editBlockReason(Model $record): ?string
+    {
+        $tender = $record->tender;
+        $lock = $tender ? RecordLocks::find($tender) : null;                                    // solo il blocco del tender stesso, non quello della gara
+
+        if ($lock && (int) $lock->user_id !== (int) auth()->id()) {
+            return 'Il tender della gara è ' . lcfirst(RecordLocks::reason($lock)) . '.';
+        }
+
+        return null;
+    }
 
     protected function getHeaderActions(): array
     {
@@ -101,14 +121,14 @@ class EditBidding extends EditRecord
                 ->color('success')
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(fn() => $previousDeadline !== null)
-                ->action(fn() => $this->redirect(BiddingResource::getUrl('edit', ['record' => $previousDeadline->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($previousDeadline))),
 
             Actions\Action::make('next_deadline')
                 ->label('Scadenza Succ.')
                 ->color('success')
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(fn() => $nextDeadline !== null)
-                ->action(fn() => $this->redirect(BiddingResource::getUrl('edit', ['record' => $nextDeadline->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($nextDeadline))),
 
             // Scorrimento in base a data di sopralluogo
             Actions\Action::make('previous_inspection')
@@ -116,14 +136,14 @@ class EditBidding extends EditRecord
                 ->color('info')
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(fn() => $currentBidding->inspection_deadline_date !== null && $previousInspection !== null)
-                ->action(fn() => $this->redirect(BiddingResource::getUrl('edit', ['record' => $previousInspection->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($previousInspection))),
 
             Actions\Action::make('next_inspection')
                 ->label('Sopralluogo Succ.')
                 ->color('info')
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(fn() => $currentBidding->inspection_deadline_date !== null && $nextInspection !== null)
-                ->action(fn() => $this->redirect(BiddingResource::getUrl('edit', ['record' => $nextInspection->id]))),
+                ->action(fn() => $this->redirect(static::editOrViewUrl($nextInspection))),
 
             // Actions\ActionGroup::make([
             //     Actions\Action::make('uploadFile')
